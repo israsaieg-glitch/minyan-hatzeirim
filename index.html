@@ -72,20 +72,29 @@ a{color:#173b70} .tag{display:inline-block;color:#8b6829;background:#f8eed8;bord
     <div class="bank-result" id="result" aria-live="polite"></div>
   </section>
   <section class="panel">
-    <h2>סיימתם להקים העברה חודשית?</h2><div class="goldline"></div>
-    <p>לאחר שקיבלתם אישור מהבנק, מלאו את שמכם ושלחו דיווח לגבאי הקהילה.</p>
+    <h2>עדכון מצב ההשתתפות</h2><div class="goldline"></div>
+    <p>בחרו את מצב ההשתתפות, מלאו את שמכם ושלחו עדכון לגבאי הקהילה. כך נוכל לדעת מי כבר הסדיר, מי עדיין בתהליך ומי זקוק לעזרה.</p>
     <form class="report-form" id="communityReportForm" onsubmit="sendCommunityReport(event)">
       <label for="memberName">שם מלא</label>
       <input type="text" id="memberName" name="memberName" maxlength="80" autocomplete="name" required placeholder="השם שלכם">
-      <p class="small">השם יישלח לכתובת הדוא״ל של הקהילה כדי שהגבאים יוכלו לעקוב אחר הדיווחים. אין להזין פרטי חשבון בנק או סיסמאות.</p>
-      <label class="consent-line"><input type="checkbox" id="reportConsent" required> אני מאשר/ת שהשם והדיווח יישלחו לתיבת הדוא״ל של הקהילה לצורך מעקב אחר הסדרת הוראות הקבע.</label>
-      <button type="submit" id="done">הקמתי העברה חודשית – אני שותף!</button>
+      <label for="memberStatus">מה מצב ההשתתפות?</label>
+      <select id="memberStatus" name="memberStatus" required>
+        <option value="" selected disabled>בחרו מצב השתתפות…</option>
+        <option value="set_up">הקמתי העברה חודשית</option>
+        <option value="pending">התחייבתי, עדיין לא הסדרתי</option>
+        <option value="help">אני זקוק לעזרה בהקמה</option>
+      </select>
+      <p class="small">אפשר לבחור גם ״עדיין לא הסדרתי״ או ״אני זקוק לעזרה״. הדיווח נשמר בגיליון מעקב פרטי של הגבאים, ותישלח הודעה לתיבת הדוא״ל של הקהילה. אין להזין פרטי חשבון בנק או סיסמאות.</p>
+      <label class="consent-line"><input type="checkbox" id="reportConsent" required> אני מאשר/ת שהשם והדיווח יישמרו בגיליון המעקב הפרטי של הקהילה וישמשו את הגבאים למעקב וליצירת קשר בנושא ההשתתפות.</label>
+      <div style="position:absolute;right:-10000px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="website">השארת שדה זה ריק</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <button type="submit" id="done">שליחת דיווח לגבאים</button>
     </form>
+    <iframe name="trackerFrame" id="trackerFrame" title="אישור שליחת דיווח" style="display:none;width:0;height:0;border:0"></iframe>
     <div class="bank-result" id="doneResult" aria-live="polite"><div class="done-box"><strong id="doneTitle">תודה על השותפות!</strong><p id="doneMessage">הדיווח מתייחס להצהרתכם בלבד ואינו אישור מהבנק.</p></div></div>
     <p style="margin-top:22px">כל הוראת קבע מחזקת את היסודות של הקהילה. תודה לכל אחד ואחד על השותפות, האחריות והנכונות לקחת חלק בבניית הבית המשותף שלנו.</p>
     <p style="text-align:center;font-size:1.25rem;color:#8b6829;font-weight:bold">כל אחד שותף – כולנו בונים יחד!</p>
   </section>
-  <p class="small" style="text-align:center">הדף נועד להסביר את תהליך ההקמה בלבד. אין להזין בו פרטי חשבון, סיסמאות או מידע בנקאי.</p>
+  <p class="small" style="text-align:center">הדיווחים כוללים שם, מצב השתתפות, בנק שנבחר (אם נבחר) ומועד דיווח. הנתונים נשמרים בגיליון פרטי של הקהילה לצורך מעקב גבאים. אין להזין פרטי חשבון, סיסמאות או מידע בנקאי.</p>
 </main>
 <footer class="footer">מניין הצעירים · בונים קהילה ביחד</footer>
 <script>
@@ -167,17 +176,71 @@ function showBankInstructions() {
   }
 }
 
-async function sendCommunityReport(event) {
-  if (event) event.preventDefault();
-  const form = document.getElementById('communityReportForm');
-  const nameField = document.getElementById('memberName');
-  const consentField = document.getElementById('reportConsent');
-  const button = document.getElementById('done');
+const TRACKER_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx9Qz5sf8-NV5BBlFhnaEhvDjKz2Zks5HbH21rTzJ4QfM08ft1BX8JGjGFps5p9ZE8HqQ/exec';
+let pendingReportId = null;
+let pendingReportTimeout = null;
+
+function showReportMessage(titleText, messageText, isSuccess) {
   const result = document.getElementById('doneResult');
   const title = document.getElementById('doneTitle');
   const message = document.getElementById('doneMessage');
-  if (!form || !nameField || !consentField || !button || !result || !title || !message) return;
-  if (button.disabled) return;
+  if (!result || !title || !message) return;
+  title.textContent = titleText;
+  message.textContent = messageText;
+  result.style.display = 'block';
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+window.addEventListener('message', function(event) {
+  const data = event.data;
+  if (!data || data.type !== 'MINYAN_REPORT_RESULT' || !pendingReportId || data.requestId !== pendingReportId) return;
+  if (pendingReportTimeout) clearTimeout(pendingReportTimeout);
+  pendingReportTimeout = null;
+  pendingReportId = null;
+
+  const form = document.getElementById('communityReportForm');
+  const button = document.getElementById('done');
+  if (button) {
+    button.disabled = false;
+    button.textContent = data.ok ? 'שליחת דיווח נוסף' : 'לנסות לשלוח שוב';
+  }
+
+  if (data.ok) {
+    if (data.duplicate) {
+      showReportMessage(
+        'הדיווח הזה כבר התקבל.',
+        'כדי למנוע רישום כפול, לא נוצר דיווח נוסף. אם יש שינוי במצב ההשתתפות, אפשר לשלוח עדכון חדש לאחר זמן קצר.',
+        true
+      );
+    } else {
+      showReportMessage(
+        data.emailSent ? 'הדיווח נרשם ונשלחה הודעה לגבאים.' : 'הדיווח נשמר בגיליון המעקב.',
+        data.emailSent
+          ? 'תודה! הדיווח נשמר בגיליון הפרטי של הקהילה ונשלחה הודעה לתיבת הדוא״ל. הדיווח הוא הצהרה עצמית בלבד ואינו אישור מהבנק.'
+          : 'תודה! הדיווח נשמר בגיליון הפרטי של הקהילה, אך הודעת הדוא״ל לא נשלחה. הגבאים יוכלו לראות את הדיווח בגיליון. הדיווח אינו אישור מהבנק.',
+        true
+      );
+      if (form) form.reset();
+    }
+  } else {
+    showReportMessage(
+      'הדיווח לא נשמר.',
+      data.message || 'אירעה תקלה בחיבור לגיליון. בדקו את החיבור ונסו שוב, או פנו לגבאים.',
+      false
+    );
+  }
+});
+
+function sendCommunityReport(event) {
+  if (event) event.preventDefault();
+  const form = document.getElementById('communityReportForm');
+  const nameField = document.getElementById('memberName');
+  const statusField = document.getElementById('memberStatus');
+  const consentField = document.getElementById('reportConsent');
+  const honeypot = document.getElementById('website');
+  const button = document.getElementById('done');
+  if (!form || !nameField || !statusField || !consentField || !button) return;
+  if (button.disabled || pendingReportId) return;
 
   const memberName = nameField.value.trim();
   if (memberName.length < 2) {
@@ -190,66 +253,66 @@ async function sendCommunityReport(event) {
     consentField.reportValidity();
     return;
   }
+  if (!['set_up', 'pending', 'help'].includes(statusField.value)) {
+    showReportMessage('יש לבחור מצב השתתפות.', 'בחרו אחת מהאפשרויות ברשימה ונסו שוב.', false);
+    return;
+  }
+  if (!TRACKER_WEB_APP_URL || TRACKER_WEB_APP_URL.indexOf('PASTE_APPS_SCRIPT_WEB_APP_URL_HERE') !== -1) {
+    showReportMessage('החיבור לגיליון עדיין לא הוגדר.', 'יש להשלים תחילה את הגדרת Google Apps Script לפי קובץ ההוראות המצורף.', false);
+    return;
+  }
 
+  const requestId = (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+  pendingReportId = requestId;
   button.disabled = true;
-  button.textContent = 'שולח דיווח…';
-  result.style.display = 'block';
-  title.textContent = 'שולחים את הדיווח…';
-  message.textContent = 'נא להמתין. השם והדיווח יישלחו לכתובת הדוא״ל של הקהילה. לא נשלחים פרטי חשבון בנק.';
+  button.textContent = 'שולחים דיווח…';
+  showReportMessage('הדיווח נשלח לעיבוד…', 'נא להמתין לאישור. אין לשלוח שוב בזמן שהדיווח בטיפול.', true);
 
-  const when = new Date().toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
-  const reportMessage = 'שם חבר/ת הקהילה: ' + memberName + '\n' +
-    'דיווח: החבר/ה מדווח/ת שהקים/ה העברה חודשית קבועה לקהילה.\n' +
-    'מועד הדיווח: ' + when + '\n' +
-    'הערה: זהו דיווח עצמי ואינו אישור בנקאי לביצוע ההעברה.';
+  const transport = document.createElement('form');
+  transport.method = 'POST';
+  transport.action = TRACKER_WEB_APP_URL;
+  transport.target = 'trackerFrame';
+  transport.acceptCharset = 'UTF-8';
+  transport.style.display = 'none';
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
-  try {
-    const response = await fetch('https://formsubmit.co/ajax/idkunimkeila@gmail.com', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        _subject: 'דיווח הוראת קבע – ' + memberName,
-        _template: 'table',
-        member_name: memberName,
-        report_time: when,
-        report_status: 'החבר/ה מדווח/ת שהקים/ה העברה חודשית קבועה',
-        message: reportMessage
-      }),
-      signal: controller.signal
-    });
-
-    const responseText = await response.text();
-    let data = {};
-    try { data = responseText ? JSON.parse(responseText) : {}; } catch (_) { data = {}; }
-    if (!response.ok || data.success === false || data.success === 'false') {
-      throw new Error(data.message || 'שירות הדיווח לא אישר את הבקשה');
-    }
-
-    title.textContent = 'הדיווח הועבר לשירות הדיוור.';
-    message.textContent = 'תודה, ' + memberName + '! אם זו הפעם הראשונה, יש לאשר את כתובת המייל דרך הודעת האימות שתגיע לתיבה idkunimkeila@gmail.com. הדיווח הוא הצהרה אישית בלבד ואינו אימות מהבנק.';
-    form.reset();
-    button.textContent = 'שליחת דיווח נוסף';
+  const values = {
+    requestId: requestId,
+    memberName: memberName,
+    memberStatus: statusField.value,
+    memberBank: (document.getElementById('bank') && document.getElementById('bank').value) || '',
+    consent: 'yes',
+    website: honeypot ? honeypot.value : ''
+  };
+  Object.keys(values).forEach(function(key) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = key;
+    input.value = values[key];
+    transport.appendChild(input);
+  });
+  document.body.appendChild(transport);
+  pendingReportTimeout = setTimeout(function() {
+    if (pendingReportId !== requestId) return;
+    pendingReportId = null;
+    pendingReportTimeout = null;
     button.disabled = false;
-  } catch (error) {
-    title.textContent = error && error.name === 'AbortError'
-      ? 'שירות הדיווח לא הגיב בזמן.'
-      : 'השליחה האוטומטית לא הצליחה.';
-    message.textContent = 'לא התקבל אישור לשליחת המייל. אפשר לפתוח הודעת דוא״ל מוכנה ולשלוח אותה ידנית.';
-
-    const mailLink = document.createElement('a');
-    mailLink.href = 'mailto:idkunimkeila@gmail.com?subject=' + encodeURIComponent('דיווח הוראת קבע – ' + memberName) + '&body=' + encodeURIComponent(reportMessage);
-    mailLink.textContent = 'פתיחת הודעת דוא״ל מוכנה';
-    mailLink.style.display = 'inline-block';
-    mailLink.style.marginTop = '10px';
-    mailLink.style.fontWeight = '800';
-    message.appendChild(document.createElement('br'));
-    message.appendChild(mailLink);
     button.textContent = 'לנסות לשלוח שוב';
+    showReportMessage('השרת עדיין מעבד את הדיווח.', 'לא התקבל אישור בתוך 45 שניות. ייתכן שהדיווח כבר נשמר. לפני שליחה חוזרת, בדקו עם הגבאים אם הדיווח מופיע בגיליון כדי למנוע רישום כפול.', false);
+  }, 45000);
+
+  try {
+    transport.submit();
+  } catch (error) {
+    if (pendingReportTimeout) clearTimeout(pendingReportTimeout);
+    pendingReportTimeout = null;
+    pendingReportId = null;
     button.disabled = false;
+    button.textContent = 'לנסות לשלוח שוב';
+    showReportMessage('לא ניתן לשלוח כרגע.', 'בדקו את כתובת החיבור לגיליון ונסו שוב.', false);
   } finally {
-    clearTimeout(timeoutId);
+    setTimeout(function() { transport.remove(); }, 1000);
   }
 }
 </script>
