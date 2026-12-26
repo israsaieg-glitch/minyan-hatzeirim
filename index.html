@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101d35">
 <title>מניין הצעירים | ההתחייבות הופכת למעשה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#101d35;--navy2:#1b2c4a;--gold:#c9a45b;--cream:#f7f2e8;--ink:#18243a;--muted:#667085}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,"Noto Sans Hebrew",sans-serif;line-height:1.65}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Heebo",Arial,"Noto Sans Hebrew",sans-serif;line-height:1.7}
 .hero{background:linear-gradient(145deg,#0d192e,#243958);color:#fff;padding:54px 20px 46px;text-align:center;border-bottom:5px solid var(--gold)}
 .kicker{color:#e5c987;font-weight:bold;letter-spacing:.04em}.hero h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.2;margin:12px 0}.hero p{max-width:650px;margin:14px auto;color:#e9edf4;font-size:1.1rem}
 .amount{display:inline-block;border:1px solid var(--gold);border-radius:14px;padding:10px 25px;margin-top:14px;color:#ffe2a0;font-size:1.7rem;font-weight:bold}
 main{max-width:850px;margin:0 auto;padding:28px 16px 60px}.panel{background:#fff;border:1px solid #e8dfcf;border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 8px 28px #17243a0d}
-h2{color:var(--navy);margin:0 0 12px;font-size:1.45rem}.goldline{width:72px;height:3px;background:var(--gold);margin:0 0 18px}
+h1,h2,h3,button,.amount{font-family:"Heebo",Arial,sans-serif}h1,h2,h3{font-weight:800}button,.amount{font-weight:800}h2{color:var(--navy);margin:0 0 12px;font-size:1.45rem}.goldline{width:72px;height:3px;background:var(--gold);margin:0 0 18px}
 .steps{padding-right:22px}.steps li{margin:9px 0}.select-wrap{display:grid;gap:9px;margin-top:14px}label{font-weight:bold}select{width:100%;padding:14px;border:1px solid #c9cdd5;border-radius:10px;background:#fff;font-size:1rem;color:var(--ink)}
 .notice{background:#fff8e8;border-right:4px solid var(--gold);padding:13px 15px;border-radius:8px;margin:16px 0}
 .bank-result{display:none;background:#f4f6f9;border:1px solid #dce2eb;border-radius:12px;padding:16px;margin-top:15px}.done-box{background:#f7f2e8;border:1px solid #d8c28e;border-radius:12px;padding:18px;text-align:center}
-button{border:0;border-radius:10px;background:var(--gold);color:#17233a;font-weight:bold;padding:13px 18px;font-size:1rem;cursor:pointer}
+button{border:0;border-radius:10px;background:var(--gold);color:#17233a;font-weight:800;padding:13px 18px;font-size:1rem;cursor:pointer;transition:transform .15s ease,filter .15s ease}button:hover{filter:brightness(1.04);transform:translateY(-1px)}button:disabled{opacity:.65;cursor:wait;transform:none}
 .small{font-size:.92rem;color:var(--muted)}.footer{text-align:center;color:#e9edf4;background:var(--navy);padding:24px;border-top:4px solid var(--gold)}
 a{color:#173b70} .tag{display:inline-block;color:#8b6829;background:#f8eed8;border-radius:30px;padding:3px 11px;font-size:.85rem;font-weight:bold}
 @media(max-width:520px){.hero{padding:42px 17px}.panel{padding:18px}}
@@ -72,7 +75,7 @@ a{color:#173b70} .tag{display:inline-block;color:#8b6829;background:#f8eed8;bord
     <h2>סיימתם להקים העברה חודשית?</h2><div class="goldline"></div>
     <p>לאחר שקיבלתם אישור מהבנק, לחצו כאן כדי לסמן לעצמכם שהשלמתם את הפעולה.</p>
     <button type="button" id="done">הקמתי העברה חודשית – אני שותף!</button>
-    <div class="bank-result" id="doneResult" aria-live="polite"><div class="done-box"><strong>יישר כוח! תודה על השותפות.</strong><p>חשוב לוודא שקיבלתם מהבנק אישור שההעברה המחזורית אכן הוקמה. הכפתור אינו שולח דיווח לנציגי הקהילה ואינו מבצע העברה.</p></div></div>
+    <div class="bank-result" id="doneResult" aria-live="polite"><div class="done-box"><strong id="doneTitle">יישר כוח! תודה על השותפות.</strong><p id="doneMessage">הדיווח נשלח לנציגי הקהילה. חשוב לוודא שקיבלתם מהבנק אישור שההעברה המחזורית אכן הוקמה. הכפתור אינו מבצע העברה בנקאית.</p></div></div>
     <p style="margin-top:22px">כל הוראת קבע מחזקת את היסודות של הקהילה. תודה לכל אחד ואחד על השותפות, האחריות והנכונות לקחת חלק בבניית הבית המשותף שלנו.</p>
     <p style="text-align:center;font-size:1.25rem;color:#8b6829;font-weight:bold">כל אחד שותף – כולנו בונים יחד!</p>
   </section>
@@ -92,7 +95,42 @@ const guides={
 'אחר':['בתפריט העברות חפשו ״העברה מחזורית״, ״העברה קבועה״ או ״הוראת קבע להעברה״. אם אינכם מוצאים, פנו לבנק ובקשו להגדיר העברה חודשית קבועה לחשבון אחר.',null,null]
 };
 document.getElementById('show').addEventListener('click',()=>{const n=bank.value;result.style.display='block';if(!n){result.textContent='יש לבחור בנק תחילה.';return;}const g=guides[n];result.innerHTML='<strong>העברה חודשית קבועה – '+n+'</strong><p>'+g[0]+'</p><p><strong>בכל הבנקים:</strong> השתמשו בפרטי החשבון שפורסמו בקבוצת הקהילה בלבד. הגדירו 100 ₪ לפחות, בחרו תדירות חודשית, בדקו את שם המוטב, הבנק, הסניף ומספר החשבון, ושמרו את אישור ההקמה.</p>'+(g[1]?'<p><a href="'+g[1]+'" target="_blank" rel="noopener">'+g[2]+' – פתיחת ההנחיות באתר הבנק</a></p>':'')+'<p class="small">שמות התפריטים ותנאי השירות עשויים להשתנות. ודאו מול הבנק שהוגדרה העברה מחזורית ולא העברה חד-פעמית.</p>';});
-document.getElementById('done').addEventListener('click',()=>{document.getElementById('doneResult').style.display='block';});
+const doneButton=document.getElementById('done');
+const doneResult=document.getElementById('doneResult');
+const doneTitle=document.getElementById('doneTitle');
+const doneMessage=document.getElementById('doneMessage');
+doneButton.addEventListener('click', async ()=>{
+  if(doneButton.disabled) return;
+  doneButton.disabled=true;
+  doneButton.textContent='שולח דיווח…';
+  doneResult.style.display='block';
+  doneTitle.textContent='שולחים את הדיווח…';
+  doneMessage.textContent='נא להמתין ולא לסגור את הדף.';
+  const when=new Date().toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'});
+  try {
+    const response=await fetch('https://formsubmit.co/ajax/idkunimkeila@gmail.com',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        _subject:'דיווח חדש: הוקמה העברה חודשית – מניין הצעירים',
+        _template:'table',
+        name:'אתר מניין הצעירים',
+        message:'מבקר באתר לחץ על הכפתור "הקמתי העברה חודשית – אני שותף". מועד הלחיצה: '+when+'.
+הדיווח אינו כולל שם, כתובת דוא״ל או פרטי חשבון בנק.'
+      })
+    });
+    const data=await response.json();
+    if(!response.ok || data.success===false) throw new Error(data.message||'השליחה לא אושרה');
+    doneTitle.textContent='יישר כוח! הדיווח נשלח בהצלחה.';
+    doneMessage.textContent='תודה על השותפות. חשוב לוודא שקיבלתם מהבנק אישור שההעברה המחזורית אכן הוקמה. הדיווח נשלח לנציגי הקהילה ואינו מבצע העברה בנקאית.';
+    doneButton.textContent='הדיווח נשלח';
+  } catch(error) {
+    doneTitle.textContent='לא הצלחנו לשלוח את הדיווח';
+    doneMessage.textContent='אפשר לנסות שוב בעוד רגע. אם זו הפעם הראשונה שהאתר שולח דיווח, ייתכן שצריך לאשר תחילה את כתובת המייל דרך הודעת האישור שתישלח לתיבת idkunimkeila@gmail.com.';
+    doneButton.disabled=false;
+    doneButton.textContent='לנסות לשלוח שוב';
+  }
+});
 </script>
 </body>
 </html>
