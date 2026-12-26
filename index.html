@@ -94,8 +94,20 @@ const guides={
 'ירושלים':['לא מצאתי כרגע הוראות רשמיות ומדויקות להקמת העברה מחזורית חודשית. פנו לבנק ובקשו במפורש ״העברה בנקאית קבועה מדי חודש לחשבון בבנק אחר״ ובררו אם ניתן להגדירה בדיגיטל.','https://www.bankjerusalem.co.il/','אתר בנק ירושלים'],
 'אחר':['בתפריט העברות חפשו ״העברה מחזורית״, ״העברה קבועה״ או ״הוראת קבע להעברה״. אם אינכם מוצאים, פנו לבנק ובקשו להגדיר העברה חודשית קבועה לחשבון אחר.',null,null]
 };
-document.getElementById('show').addEventListener('click',()=>{const n=bank.value;result.style.display='block';if(!n){result.textContent='יש לבחור בנק תחילה.';return;}const g=guides[n];result.innerHTML='<strong>העברה חודשית קבועה – '+n+'</strong><p>'+g[0]+'</p><p><strong>בכל הבנקים:</strong> השתמשו בפרטי החשבון שפורסמו בקבוצת הקהילה בלבד. הגדירו 100 ₪ לפחות, בחרו תדירות חודשית, בדקו את שם המוטב, הבנק, הסניף ומספר החשבון, ושמרו את אישור ההקמה.</p>'+(g[1]?'<p><a href="'+g[1]+'" target="_blank" rel="noopener">'+g[2]+' – פתיחת ההנחיות באתר הבנק</a></p>':'')+'<p class="small">שמות התפריטים ותנאי השירות עשויים להשתנות. ודאו מול הבנק שהוגדרה העברה מחזורית ולא העברה חד-פעמית.</p>';});
-const doneButton=document.getElementById('done');
+document.getElementById('show').addEventListener('click',()=>{
+  const n=bank.value;
+  result.style.display='block';
+  if(!n){
+    result.textContent='יש לבחור בנק תחילה.';
+    return;
+  }
+  const g=guides[n];
+  result.innerHTML=
+    '<strong>העברה חודשית קבועה – '+n+'</strong>'+
+    '<p>'+g[0]+'</p>'+
+    '<p>יש להגדיר העברה חודשית קבועה של 100 ₪ לפחות, לפי פרטי החשבון שפורסמו בקבוצה.</p>'+
+    (g[1]?'<p><a href="'+g[1]+'" target="_blank" rel="noopener">'+g[2]+'</a></p>':'');
+});const doneButton=document.getElementById('done');
 const doneResult=document.getElementById('doneResult');
 const doneTitle=document.getElementById('doneTitle');
 const doneMessage=document.getElementById('doneMessage');
