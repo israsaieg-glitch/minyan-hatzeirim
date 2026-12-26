@@ -18,7 +18,7 @@ main{max-width:850px;margin:0 auto;padding:28px 16px 60px}.panel{background:#fff
 h1,h2,h3,button,.amount{font-family:"Heebo",Arial,sans-serif}h1,h2,h3{font-weight:800}button,.amount{font-weight:800}h2{color:var(--navy);margin:0 0 12px;font-size:1.45rem}.goldline{width:72px;height:3px;background:var(--gold);margin:0 0 18px}
 .steps{padding-right:22px}.steps li{margin:9px 0}.select-wrap{display:grid;gap:9px;margin-top:14px}label{font-weight:bold}select{width:100%;padding:14px;border:1px solid #c9cdd5;border-radius:10px;background:#fff;font-size:1rem;color:var(--ink)}
 .notice{background:#fff8e8;border-right:4px solid var(--gold);padding:13px 15px;border-radius:8px;margin:16px 0}
-.bank-result{display:none;background:#f4f6f9;border:1px solid #dce2eb;border-radius:12px;padding:16px;margin-top:15px}.done-box{background:#f7f2e8;border:1px solid #d8c28e;border-radius:12px;padding:18px;text-align:center}
+.bank-result{display:none;background:#f4f6f9;border:1px solid #dce2eb;border-radius:12px;padding:16px;margin-top:15px}.done-box{background:#f7f2e8;border:1px solid #d8c28e;border-radius:12px;padding:18px;text-align:center}.report-form{display:grid;gap:10px;margin-top:16px;max-width:520px}.report-form input[type=text]{width:100%;padding:13px 14px;border:1px solid #c9cdd5;border-radius:10px;background:#fff;font:inherit;color:var(--ink)}.consent-line{display:flex;align-items:flex-start;gap:9px;font-size:.92rem;color:var(--muted);font-weight:400}.consent-line input{margin-top:6px;flex:0 0 auto}
 button{border:0;border-radius:10px;background:var(--gold);color:#17233a;font-weight:800;padding:13px 18px;font-size:1rem;cursor:pointer;transition:transform .15s ease,filter .15s ease}button:hover{filter:brightness(1.04);transform:translateY(-1px)}button:disabled{opacity:.65;cursor:wait;transform:none}
 .small{font-size:.92rem;color:var(--muted)}.footer{text-align:center;color:#e9edf4;background:var(--navy);padding:24px;border-top:4px solid var(--gold)}
 a{color:#173b70} .tag{display:inline-block;color:#8b6829;background:#f8eed8;border-radius:30px;padding:3px 11px;font-size:.85rem;font-weight:bold}
@@ -73,9 +73,15 @@ a{color:#173b70} .tag{display:inline-block;color:#8b6829;background:#f8eed8;bord
   </section>
   <section class="panel">
     <h2>סיימתם להקים העברה חודשית?</h2><div class="goldline"></div>
-    <p>לאחר שקיבלתם אישור מהבנק, לחצו כאן כדי לסמן לעצמכם שהשלמתם את הפעולה.</p>
-    <button type="button" id="done" onclick="sendCommunityReport()">הקמתי העברה חודשית – אני שותף!</button>
-    <div class="bank-result" id="doneResult" aria-live="polite"><div class="done-box"><strong id="doneTitle">יישר כוח! תודה על השותפות.</strong><p id="doneMessage">הדיווח נשלח לנציגי הקהילה. חשוב לוודא שקיבלתם מהבנק אישור שההעברה המחזורית אכן הוקמה. הכפתור אינו מבצע העברה בנקאית.</p></div></div>
+    <p>לאחר שקיבלתם אישור מהבנק, מלאו את שמכם ושלחו דיווח לגבאי הקהילה.</p>
+    <form class="report-form" id="communityReportForm" onsubmit="sendCommunityReport(event)">
+      <label for="memberName">שם מלא</label>
+      <input type="text" id="memberName" name="memberName" maxlength="80" autocomplete="name" required placeholder="השם שלכם">
+      <p class="small">השם יישלח לכתובת הדוא״ל של הקהילה כדי שהגבאים יוכלו לעקוב אחר הדיווחים. אין להזין פרטי חשבון בנק או סיסמאות.</p>
+      <label class="consent-line"><input type="checkbox" id="reportConsent" required> אני מאשר/ת שהשם והדיווח יישלחו לתיבת הדוא״ל של הקהילה לצורך מעקב אחר הסדרת הוראות הקבע.</label>
+      <button type="submit" id="done">הקמתי העברה חודשית – אני שותף!</button>
+    </form>
+    <div class="bank-result" id="doneResult" aria-live="polite"><div class="done-box"><strong id="doneTitle">תודה על השותפות!</strong><p id="doneMessage">הדיווח מתייחס להצהרתכם בלבד ואינו אישור מהבנק.</p></div></div>
     <p style="margin-top:22px">כל הוראת קבע מחזקת את היסודות של הקהילה. תודה לכל אחד ואחד על השותפות, האחריות והנכונות לקחת חלק בבניית הבית המשותף שלנו.</p>
     <p style="text-align:center;font-size:1.25rem;color:#8b6829;font-weight:bold">כל אחד שותף – כולנו בונים יחד!</p>
   </section>
@@ -161,54 +167,89 @@ function showBankInstructions() {
   }
 }
 
-async function sendCommunityReport() {
+async function sendCommunityReport(event) {
+  if (event) event.preventDefault();
+  const form = document.getElementById('communityReportForm');
+  const nameField = document.getElementById('memberName');
+  const consentField = document.getElementById('reportConsent');
   const button = document.getElementById('done');
   const result = document.getElementById('doneResult');
   const title = document.getElementById('doneTitle');
   const message = document.getElementById('doneMessage');
-  if (!button || !result || !title || !message || button.disabled) return;
+  if (!form || !nameField || !consentField || !button || !result || !title || !message) return;
+  if (button.disabled) return;
+
+  const memberName = nameField.value.trim();
+  if (memberName.length < 2) {
+    nameField.setCustomValidity('נא להזין שם מלא.');
+    nameField.reportValidity();
+    nameField.addEventListener('input', () => nameField.setCustomValidity(''), { once: true });
+    return;
+  }
+  if (!consentField.checked) {
+    consentField.reportValidity();
+    return;
+  }
 
   button.disabled = true;
   button.textContent = 'שולח דיווח…';
   result.style.display = 'block';
   title.textContent = 'שולחים את הדיווח…';
-  message.textContent = 'נא להמתין. הדיווח אינו כולל פרטי חשבון בנק.';
+  message.textContent = 'נא להמתין. השם והדיווח יישלחו לכתובת הדוא״ל של הקהילה. לא נשלחים פרטי חשבון בנק.';
 
   const when = new Date().toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
-  const reportMessage = 'מבקר באתר לחץ על הכפתור ״הקמתי העברה חודשית – אני שותף״. מועד הלחיצה: ' + when + '. הדיווח אינו כולל שם או פרטי חשבון בנק.';
+  const reportMessage = 'שם חבר/ת הקהילה: ' + memberName + '\n' +
+    'דיווח: החבר/ה מדווח/ת שהקים/ה העברה חודשית קבועה לקהילה.\n' +
+    'מועד הדיווח: ' + when + '\n' +
+    'הערה: זהו דיווח עצמי ואינו אישור בנקאי לביצוע ההעברה.';
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 12000);
   try {
     const response = await fetch('https://formsubmit.co/ajax/idkunimkeila@gmail.com', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({
-        _subject: 'דיווח חדש: לחיצה על הקמת העברה חודשית – מניין הצעירים',
+        _subject: 'דיווח הוראת קבע – ' + memberName,
         _template: 'table',
-        name: 'אתר מניין הצעירים',
+        member_name: memberName,
+        report_time: when,
+        report_status: 'החבר/ה מדווח/ת שהקים/ה העברה חודשית קבועה',
         message: reportMessage
-      })
+      }),
+      signal: controller.signal
     });
+
+    const responseText = await response.text();
     let data = {};
-    try { data = await response.json(); } catch (parseError) { data = {}; }
-    if (!response.ok || data.success === false) {
+    try { data = responseText ? JSON.parse(responseText) : {}; } catch (_) { data = {}; }
+    if (!response.ok || data.success === false || data.success === 'false') {
       throw new Error(data.message || 'שירות הדיווח לא אישר את הבקשה');
     }
-    title.textContent = 'הדיווח התקבל בשירות הדיוור.';
-    message.textContent = 'תודה על השותפות! אם זו הפעם הראשונה, יש לאשר את כתובת המייל דרך הודעת האימות שתגיע לתיבה idkunimkeila@gmail.com. הדיווח מציין לחיצה בלבד ואינו מאמת את ביצוע ההעברה בבנק.';
+
+    title.textContent = 'הדיווח הועבר לשירות הדיוור.';
+    message.textContent = 'תודה, ' + memberName + '! אם זו הפעם הראשונה, יש לאשר את כתובת המייל דרך הודעת האימות שתגיע לתיבה idkunimkeila@gmail.com. הדיווח הוא הצהרה אישית בלבד ואינו אימות מהבנק.';
+    form.reset();
     button.textContent = 'שליחת דיווח נוסף';
     button.disabled = false;
   } catch (error) {
-    title.textContent = 'השליחה האוטומטית לא הצליחה.';
-    message.textContent = 'ייתכן ששירות הדיוור או הסינון חסם את הבקשה. אפשר לשלוח דיווח ידני באמצעות הקישור הבא.';
+    title.textContent = error && error.name === 'AbortError'
+      ? 'שירות הדיווח לא הגיב בזמן.'
+      : 'השליחה האוטומטית לא הצליחה.';
+    message.textContent = 'לא התקבל אישור לשליחת המייל. אפשר לפתוח הודעת דוא״ל מוכנה ולשלוח אותה ידנית.';
+
     const mailLink = document.createElement('a');
-    mailLink.href = 'mailto:idkunimkeila@gmail.com?subject=' + encodeURIComponent('דיווח: הקמתי העברה חודשית – מניין הצעירים') + '&body=' + encodeURIComponent(reportMessage);
+    mailLink.href = 'mailto:idkunimkeila@gmail.com?subject=' + encodeURIComponent('דיווח הוראת קבע – ' + memberName) + '&body=' + encodeURIComponent(reportMessage);
     mailLink.textContent = 'פתיחת הודעת דוא״ל מוכנה';
     mailLink.style.display = 'inline-block';
     mailLink.style.marginTop = '10px';
+    mailLink.style.fontWeight = '800';
     message.appendChild(document.createElement('br'));
     message.appendChild(mailLink);
     button.textContent = 'לנסות לשלוח שוב';
     button.disabled = false;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 </script>
